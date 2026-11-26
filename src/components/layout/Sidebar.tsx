@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
           <span
-            className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
+            className={`text-[10px] px-2 py-0.5 rounded-sm font-bold uppercase tracking-wider ${
               userRole === 'ADMIN'
                 ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
                 : 'bg-teal-400/20 text-teal-300 border border-teal-400/30'
@@ -228,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" /> Overdue (&gt;48h):
                 </span>
-                <span className="font-bold bg-rose-950/80 border border-rose-800/50 px-1.5 py-0.5 rounded text-rose-300">
+                <span className="font-bold bg-rose-950/80 border border-rose-800/50 px-1.5 py-0.5 rounded-sm text-rose-300">
                   {overdueCount}
                 </span>
               </div>
@@ -236,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {approachingCount > 0 && (
               <div className="flex items-center justify-between text-amber-400 py-0.5">
                 <span>Needs Call (&gt;24h):</span>
-                <span className="font-bold bg-amber-950/80 border border-amber-800/50 px-1.5 py-0.5 rounded text-amber-300">
+                <span className="font-bold bg-amber-950/80 border border-amber-800/50 px-1.5 py-0.5 rounded-sm text-amber-300">
                   {approachingCount}
                 </span>
               </div>

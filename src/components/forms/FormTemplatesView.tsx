@@ -235,7 +235,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
             <button
               type="button"
               onClick={() => setShowNewTemplateModal(true)}
-              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold inline-flex items-center gap-1"
+              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Template</span>
@@ -282,7 +282,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                     placeholder="e.g. Current Base Salary, Willing to Relocate, etc."
                     value={newFieldLabel}
                     onChange={(e) => setNewFieldLabel(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   />
                 </div>
 
@@ -291,7 +291,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                   <select
                     value={newFieldType}
                     onChange={(e) => setNewFieldType(e.target.value as any)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   >
                     <option value="text">Text Input</option>
                     <option value="select">Dropdown Select</option>
@@ -313,7 +313,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                     placeholder="Option A, Option B, Option C"
                     value={newFieldOptions}
                     onChange={(e) => setNewFieldOptions(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   />
                 </div>
               )}
@@ -324,7 +324,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                     type="checkbox"
                     checked={newFieldRequired}
                     onChange={(e) => setNewFieldRequired(e.target.checked)}
-                    className="w-4 h-4 text-teal-600 rounded"
+                    className="w-4 h-4 text-teal-600 rounded-sm"
                   />
                   <span>Mark as Mandatory / Required Field</span>
                 </label>
@@ -342,7 +342,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold"
+                    className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold transition-colors"
                   >
                     {editingFieldId ? 'Save Field' : 'Append Field'}
                   </button>
@@ -490,7 +490,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNewTemplateModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -504,7 +504,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                   placeholder="e.g. Cybersecurity Engineer Intake Form"
                   value={newTplTitle}
                   onChange={(e) => setNewTplTitle(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
               <div>
@@ -512,7 +512,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                 <select
                   value={newTplJobId}
                   onChange={(e) => setNewTplJobId(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-lg text-xs bg-white"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-xs bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 >
                   <option value="">General / Unlinked</option>
                   {jobOpenings.map((j) => (
@@ -529,7 +529,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                   placeholder="Purpose of this intake form..."
                   value={newTplDescription}
                   onChange={(e) => setNewTplDescription(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-3 border-t">
@@ -542,7 +542,7 @@ export const FormTemplatesView: React.FC<FormTemplatesViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold"
+                  className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold transition-colors"
                 >
                   Create Template
                 </button>

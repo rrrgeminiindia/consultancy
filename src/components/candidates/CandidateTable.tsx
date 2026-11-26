@@ -250,7 +250,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-2.5 py-1 rounded-md flex items-center gap-1 font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                className="px-2.5 py-1 rounded-md flex items-center gap-1 font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Clear Filters</span>
@@ -292,7 +292,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
             <select
               value={filterJob}
               onChange={(e) => setFilterJob(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             >
               <option value="ALL">All Job Titles</option>
               {uniqueJobs.map((job) => (
@@ -311,7 +311,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
             <select
               value={filterLocation}
               onChange={(e) => setFilterLocation(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             >
               <option value="ALL">All Locations</option>
               {uniqueLocations.map((loc) => (
@@ -330,7 +330,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
             <select
               value={filterStage}
               onChange={(e) => setFilterStage(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             >
               <option value="ALL">All Stages</option>
               {stages.map((stg) => (
@@ -350,7 +350,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
               <select
                 value={filterTeammate}
                 onChange={(e) => setFilterTeammate(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
               >
                 <option value="ALL">All Teammates</option>
                 <option value="UNASSIGNED">Unassigned Only</option>
@@ -380,7 +380,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
             <select
               value={filterAlert}
               onChange={(e) => setFilterAlert(e.target.value as any)}
-              className={`w-full border rounded-lg p-2 text-xs font-semibold focus:outline-none ${
+              className={`w-full border rounded-lg p-2.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${
                 filterAlert === 'OVERDUE'
                   ? 'bg-rose-50 border-rose-300 text-rose-800'
                   : filterAlert === 'APPROACHING'
@@ -527,7 +527,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
                           )
                         }
                         title={userRole === 'ADMIN' ? 'Click to toggle Resume status' : 'Admin manages documents'}
-                        className={`px-2 py-0.5 rounded text-[11px] font-semibold border flex items-center gap-1 transition-colors ${
+                        className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border flex items-center gap-1 transition-colors ${
                           userRole === 'ADMIN' ? 'cursor-pointer' : 'cursor-default opacity-85'
                         } ${
                           candidate.resumeStatus === 'Received'
@@ -558,7 +558,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
                           )
                         }
                         title={userRole === 'ADMIN' ? 'Click to toggle Form status' : 'Admin manages documents'}
-                        className={`px-2 py-0.5 rounded text-[11px] font-semibold border flex items-center gap-1 transition-colors ${
+                        className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border flex items-center gap-1 transition-colors ${
                           userRole === 'ADMIN' ? 'cursor-pointer' : 'cursor-default opacity-85'
                         } ${
                           candidate.candidateFormStatus === 'Received'
@@ -583,7 +583,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
                           onChange={(e) =>
                             onQuickToggleIdentity(candidate.id, e.target.value as IdentityVerificationStatus)
                           }
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold border cursor-pointer focus:outline-none ${
+                          className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${
                             candidate.identityVerificationStatus === 'Verified'
                               ? 'bg-teal-50 text-teal-800 border-teal-200'
                               : candidate.identityVerificationStatus === 'Not Required'
@@ -597,7 +597,7 @@ export const CandidateTable: React.FC<CandidateTableProps> = ({
                         </select>
                       ) : (
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                          className={`px-2 py-0.5 rounded-sm text-[10px] font-semibold border ${
                             candidate.identityVerificationStatus === 'Verified'
                               ? 'bg-teal-50 text-teal-800 border-teal-200'
                               : candidate.identityVerificationStatus === 'Not Required'

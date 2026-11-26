@@ -154,7 +154,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-slate-100 text-slate-700 uppercase tracking-wider">
                     {job.department}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -163,7 +163,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                         type="button"
                         onClick={() => openEditModal(job)}
                         title="Edit Job Opening"
-                        className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded transition-colors"
+                        className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-sm transition-colors"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -214,7 +214,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                 <div className="flex items-center gap-1.5 font-semibold text-slate-800">
                   <Users className="w-4 h-4 text-teal-600" />
                   <span>{appliedCandidates.length} Total</span>
-                  <span className="text-[11px] text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded font-bold">
+                  <span className="text-[11px] text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-sm font-bold">
                     {activePipeline.length} active
                   </span>
                 </div>
@@ -222,7 +222,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectJobFilter(job.title)}
-                    className="text-[11px] font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1"
+                    className="text-[11px] font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 transition-colors"
                   >
                     <span>View Applicants</span>
                     <ArrowRight className="w-3 h-3" />
@@ -244,7 +244,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -259,7 +259,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   placeholder="e.g. Senior Security Architect"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -269,7 +269,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   <select
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   >
                     <option value="Engineering">Engineering</option>
                     <option value="Infrastructure">Infrastructure</option>
@@ -284,7 +284,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as any)}
-                    className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   >
                     <option value="Full-time">Full-time</option>
                     <option value="Contract">Contract</option>
@@ -301,7 +301,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   />
                 </div>
 
@@ -313,7 +313,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                     max="25"
                     value={requiredExperienceYears}
                     onChange={(e) => setRequiredExperienceYears(parseInt(e.target.value) || 0)}
-                    className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   />
                 </div>
               </div>
@@ -326,7 +326,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   <select
                     value={formTemplateId}
                     onChange={(e) => setFormTemplateId(e.target.value)}
-                    className="w-full p-2 border border-slate-300 rounded-lg text-xs bg-white"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg text-xs bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   >
                     {formTemplates.map((tpl) => (
                       <option key={tpl.id} value={tpl.id}>
@@ -344,7 +344,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Key responsibilities and required stack..."
-                  className="w-full p-2 border border-slate-300 rounded-lg text-xs"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-xs transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -358,7 +358,7 @@ export const JobOpeningsView: React.FC<JobOpeningsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold"
+                  className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold transition-colors"
                 >
                   {editingJobId ? 'Save Changes' : 'Publish Opening'}
                 </button>

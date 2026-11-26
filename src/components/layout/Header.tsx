@@ -91,10 +91,10 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-4 lg:px-8 py-3 flex items-center justify-between gap-4 shadow-xs">
       {/* Left: Mobile hamburger & search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex items-center gap-3 flex-1 min-w-0 max-w-xl">
         <button
           onClick={onOpenMobileSidebar}
-          className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
           aria-label="Open Navigation"
         >
           <Menu className="w-5 h-5" />
@@ -112,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
           {searchQuery && (
             <button
               onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 transition-colors"
             >
               Clear
             </button>
@@ -121,7 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Right: Actions, notifications, user switcher */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 shrink-0">
         {/* Action Buttons for Admin */}
         {activeUser.role === 'ADMIN' && (
           <button
@@ -219,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
                             {candidate.fullName}
                           </p>
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase ${
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-sm uppercase ${
                               alert.status === 'Overdue'
                                 ? 'bg-rose-100 text-rose-700'
                                 : 'bg-amber-100 text-amber-800'
@@ -256,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="text-xs font-semibold text-slate-900 leading-tight flex items-center gap-1.5">
                 <span>{activeUser.name.split(' ')[0]}</span>
                 <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
+                  className={`text-[10px] px-1.5 py-0.5 rounded-sm font-bold uppercase ${
                     activeUser.role === 'ADMIN'
                       ? 'bg-amber-100 text-amber-800'
                       : 'bg-teal-100 text-teal-800'
@@ -380,7 +380,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserDropdownOpen(false);
                   onLogout();
                 }}
-                className="mt-1 w-full flex items-center gap-2 p-2 rounded-lg text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 border-t border-slate-100"
+                className="mt-1 w-full flex items-center gap-2 p-2 rounded-lg text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 border-t border-slate-100 transition-colors"
               >
                 <LogOut className="w-4 h-4" /> Sign out
               </button>

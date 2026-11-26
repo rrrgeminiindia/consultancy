@@ -148,10 +148,10 @@ export const EmailTemplatesView: React.FC<EmailTemplatesViewProps> = ({
           <h2 className="text-xl font-bold text-slate-900">Email Templates & Message Generator</h2>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
             Standardized recruiter communication for all 7 hiring stages. Dynamic placeholder replacement for{' '}
-            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded font-mono text-[11px]">[Candidate Name]</code>,{' '}
-            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded font-mono text-[11px]">[Job Title]</code>,{' '}
-            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded font-mono text-[11px]">[Location]</code>, and{' '}
-            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded font-mono text-[11px]">[Teammate Name]</code>.
+            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded-sm font-mono text-[11px]">[Candidate Name]</code>,{' '}
+            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded-sm font-mono text-[11px]">[Job Title]</code>,{' '}
+            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded-sm font-mono text-[11px]">[Location]</code>, and{' '}
+            <code className="text-teal-700 bg-teal-50 px-1 py-0.5 rounded-sm font-mono text-[11px]">[Teammate Name]</code>.
             Copy directly to clipboard to send via your preferred email client.
           </p>
         </div>
@@ -215,7 +215,7 @@ export const EmailTemplatesView: React.FC<EmailTemplatesViewProps> = ({
                   </div>
                   <div className="mt-2 flex items-center justify-between text-[10px]">
                     <span
-                      className={`px-2 py-0.5 rounded font-semibold ${
+                      className={`px-2 py-0.5 rounded-sm font-semibold ${
                         isSelected
                           ? 'bg-slate-800 text-teal-300 border border-slate-700'
                           : 'bg-slate-100 text-slate-600'
@@ -308,13 +308,13 @@ export const EmailTemplatesView: React.FC<EmailTemplatesViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="px-4 py-2 border rounded-lg font-semibold text-slate-700 hover:bg-slate-50"
+                    className="px-4 py-2 border rounded-lg font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold inline-flex items-center gap-1.5 shadow-xs"
+                    className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors"
                   >
                     <Save className="w-4 h-4" />
                     <span>Save Template</span>
@@ -331,7 +331,7 @@ export const EmailTemplatesView: React.FC<EmailTemplatesViewProps> = ({
                     </span>
                     <button
                       onClick={() => handleCopyClipboard(previewSubject, 'subject')}
-                      className="text-xs text-teal-700 hover:text-teal-900 font-semibold inline-flex items-center gap-1"
+                      className="text-xs text-teal-700 hover:text-teal-900 font-semibold inline-flex items-center gap-1 transition-colors"
                     >
                       {copiedKey === 'subject' ? (
                         <>
@@ -359,7 +359,7 @@ export const EmailTemplatesView: React.FC<EmailTemplatesViewProps> = ({
                     </span>
                     <button
                       onClick={() => handleCopyClipboard(previewBody, 'body')}
-                      className="text-xs text-teal-700 hover:text-teal-900 font-semibold inline-flex items-center gap-1"
+                      className="text-xs text-teal-700 hover:text-teal-900 font-semibold inline-flex items-center gap-1 transition-colors"
                     >
                       {copiedKey === 'body' ? (
                         <>

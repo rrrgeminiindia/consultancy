@@ -92,7 +92,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoggedIn }) => {
           <button
             type="submit"
             disabled={busy}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 py-2.5 text-sm font-bold text-white"
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 py-2.5 text-sm font-bold text-white transition-colors"
           >
             <LogIn className="w-4 h-4" /> {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
@@ -123,7 +123,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoggedIn }) => {
                     setEmail(a.email);
                     setPassword(a.password);
                   }}
-                  className="w-full text-left hover:text-teal-300"
+                  className="w-full text-left hover:text-teal-300 transition-colors"
                 >
                   <span className="text-slate-400">{a.label}:</span> {a.email} / {a.password}
                 </button>

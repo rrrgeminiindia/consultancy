@@ -213,7 +213,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                     type="checkbox"
                     checked={allowDuplicateOverride}
                     onChange={(e) => setAllowDuplicateOverride(e.target.checked)}
-                    className="w-4 h-4 text-teal-600 rounded border-amber-300 focus:ring-teal-500"
+                    className="w-4 h-4 text-teal-600 rounded-sm border-amber-300 focus:ring-teal-500"
                   />
                   <span>
                     Admin Override: Allow intentional re-application / duplicate entry
@@ -250,7 +250,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. Maya Lin"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                     setDuplicateWarning(null);
                     setAllowDuplicateOverride(false);
                   }}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. +1 (555) 987-6543"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. Dallas, TX"
                   value={currentLocation}
                   onChange={(e) => setCurrentLocation(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
             </div>
@@ -315,7 +315,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 <select
                   value={jobTitle}
                   onChange={(e) => handleJobSelect(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 >
                   {jobOpenings.map((job) => (
                     <option key={job.id} value={job.title}>
@@ -333,7 +333,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   type="text"
                   value={jobLocation}
                   onChange={(e) => setJobLocation(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -349,7 +349,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                     setDuplicateWarning(null);
                     setAllowDuplicateOverride(false);
                   }}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -361,7 +361,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   type="date"
                   value={applicationDate}
                   onChange={(e) => setApplicationDate(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
             </div>
@@ -383,7 +383,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. 6.5 years"
                   value={totalItExperience}
                   onChange={(e) => setTotalItExperience(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -394,7 +394,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 <select
                   value={workAuthorization}
                   onChange={(e) => setWorkAuthorization(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 >
                   <option value="US Citizen">US Citizen</option>
                   <option value="Permanent Resident (Green Card)">Permanent Resident (Green Card)</option>
@@ -415,7 +415,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. Cognizant / TCS / Freelance"
                   value={currentEmployer}
                   onChange={(e) => setCurrentEmployer(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
 
@@ -426,7 +426,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 <select
                   value={noticePeriod}
                   onChange={(e) => setNoticePeriod(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 >
                   <option value="Immediate">Immediate</option>
                   <option value="1 week">1 week</option>
@@ -445,7 +445,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="e.g. 5 yrs React, TypeScript, Node, AWS, PostgreSQL"
                   value={relevantExperience}
                   onChange={(e) => setRelevantExperience(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
             </div>
@@ -465,7 +465,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 <select
                   value={assignedTeammateId}
                   onChange={(e) => setAssignedTeammateId(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg bg-white transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 >
                   <option value="">Unassigned (Assign later)</option>
                   {teammates.map((tm) => (
@@ -495,7 +495,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   placeholder="Initial recruiter observations from LinkedIn profile or message..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500"
+                  className="w-full text-xs p-2.5 border border-slate-300 rounded-lg transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
             </div>

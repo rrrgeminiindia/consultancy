@@ -88,11 +88,11 @@ export const SuperAdminPortal: React.FC<Props> = ({ session, onOpenConsultancy, 
           <div>
             <h1 className="text-xl font-black">
               Candidate<span className="text-teal-400">Flow</span>{' '}
-              <span className="ml-2 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-900">Super Admin</span>
+              <span className="ml-2 rounded-sm bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-900">Super Admin</span>
             </h1>
             <p className="text-xs text-slate-400">{session.email}</p>
           </div>
-          <button onClick={onLogout} className="flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">
+          <button onClick={onLogout} className="flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold hover:bg-white/10 transition-colors">
             <LogOut className="w-4 h-4" /> Sign out
           </button>
         </div>
@@ -120,7 +120,7 @@ export const SuperAdminPortal: React.FC<Props> = ({ session, onOpenConsultancy, 
           <h2 className="text-lg font-bold">Consultancies</h2>
           <button
             onClick={() => setShowAdd((v) => !v)}
-            className="flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-bold text-white hover:bg-teal-700"
+            className="flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-bold text-white hover:bg-teal-700 transition-colors"
           >
             <Plus className="w-4 h-4" /> Add consultancy
           </button>
@@ -158,7 +158,7 @@ export const SuperAdminPortal: React.FC<Props> = ({ session, onOpenConsultancy, 
               <div className={`bg-gradient-to-r ${ACCENT[c.color] || ACCENT.teal} p-4 text-white`}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-black">{c.name}</h3>
-                  {!c.active && <span className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-bold uppercase">Suspended</span>}
+                  {!c.active && <span className="rounded-sm bg-black/30 px-1.5 py-0.5 text-[10px] font-bold uppercase">Suspended</span>}
                 </div>
                 <p className="text-xs opacity-80">{c.city}</p>
               </div>
@@ -173,14 +173,14 @@ export const SuperAdminPortal: React.FC<Props> = ({ session, onOpenConsultancy, 
               <div className="flex gap-2 border-t border-slate-100 p-3">
                 <button
                   onClick={() => onOpenConsultancy(c.id)}
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
                 >
                   Open dashboard <ArrowRight className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => toggleActive(c)}
                   title={c.active ? 'Suspend (blocks its users from signing in)' : 'Reactivate'}
-                  className="rounded-lg border border-slate-300 px-2.5 text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   {c.active ? <PauseCircle className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
                 </button>

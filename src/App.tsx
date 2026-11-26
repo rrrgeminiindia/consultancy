@@ -9,7 +9,7 @@ const FullScreenMessage: React.FC<{ text: string; onRetry?: () => void }> = ({ t
   <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 font-sans text-sm text-slate-600">
     <p>{text}</p>
     {onRetry && (
-      <button onClick={onRetry} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-white">
+      <button onClick={onRetry} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-white transition-colors">
         Back to sign in
       </button>
     )}

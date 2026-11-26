@@ -166,7 +166,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ userRole, onResetCom
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-bold text-slate-900">Active Storage Mode</h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">
+                  <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">
                     {fbStatus.isConfigured ? 'Firebase Config Detected' : 'Local Browser Storage Only'}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ service cloud.firestore {
                   <span className="text-rose-600 font-semibold">Are you sure?</span>
                   <button
                     onClick={handleReset}
-                    className="px-3 py-1.5 bg-rose-600 text-white rounded-lg font-bold hover:bg-rose-700"
+                    className="px-3 py-1.5 bg-rose-600 text-white rounded-lg font-bold hover:bg-rose-700 transition-colors"
                   >
                     Yes, Reset Data
                   </button>

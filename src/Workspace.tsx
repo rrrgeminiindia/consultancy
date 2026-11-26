@@ -217,20 +217,20 @@ export default function Workspace({ session, consultancyId, onBackToPortal, onLo
               <span className="text-slate-400">·</span>
               <span>{consultancy?.city}</span>
               {session.role === 'SUPER_ADMIN' && (
-                <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                <span className="ml-2 rounded-sm bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
                   Super Admin view
                 </span>
               )}
             </div>
             {syncError && (
-              <span className="w-full order-last rounded bg-rose-50 px-2 py-1 font-semibold text-rose-700">
+              <span className="w-full order-last rounded-sm bg-rose-50 px-2 py-1 font-semibold text-rose-700">
                 {syncError}
               </span>
             )}
             {onBackToPortal && (
               <button
                 onClick={onBackToPortal}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50"
+                className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> All consultancies
               </button>
@@ -275,13 +275,13 @@ export default function Workspace({ session, consultancyId, onBackToPortal, onLo
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setIsCsvUploadOpen(true)}
-                      className="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold"
+                      className="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold transition-colors"
                     >
                       Bulk CSV Upload
                     </button>
                     <button
                       onClick={() => setIsAddCandidateOpen(true)}
-                      className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold"
+                      className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold transition-colors"
                     >
                       + Add Candidate
                     </button>

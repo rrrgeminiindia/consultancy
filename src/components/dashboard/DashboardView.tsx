@@ -231,7 +231,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-rose-600 text-white">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-extrabold uppercase tracking-wider bg-rose-600 text-white">
                         <AlertOctagon className="w-3 h-3" />{' '}
                         {alert.isTimerActive
                           ? `Overdue: ${Math.floor(alert.hoursElapsed)} Hours in Call Pending`
@@ -286,7 +286,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-white">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-white">
                         <Clock className="w-3 h-3" />{' '}
                         {alert.isTimerActive
                           ? `Approaching: ${Math.floor(alert.hoursElapsed)} Hours in Queue`

@@ -17,16 +17,143 @@ import {
   INITIAL_TEAMMATES
 } from '../data/initialData';
 import { normalizeEmail } from '../utils/helpers';
+import { teammateEmail, AuthService } from './auth';
+import { supabase } from './supabase';
 
-const STORAGE_KEYS = {
-  CANDIDATES: 'candidateflow_candidates_v1',
-  TEAMMATES: 'candidateflow_teammates_v1',
-  JOBS: 'candidateflow_jobs_v1',
-  FORM_TEMPLATES: 'candidateflow_form_templates_v1',
-  EMAIL_TEMPLATES: 'candidateflow_email_templates_v1',
-  ACTIVE_USER: 'candidateflow_active_user_v1',
-  FIREBASE_CONFIG: 'candidateflow_firebase_config_v1'
+// ---- Consultancy (tenant) scoping ----
+// Every key is namespaced by the active consultancy id, so a session bound to
+// consultancy A never reads or writes consultancy B's records.
+let activeConsultancyId = 'cons-a';
+
+const K = () => {
+  const p = `cf_${activeConsultancyId}_`;
+  return {
+    CANDIDATES: `${p}candidates_v1`,
+    TEAMMATES: `${p}teammates_v1`,
+    JOBS: `${p}jobs_v1`,
+    FORM_TEMPLATES: `${p}form_templates_v1`,
+    EMAIL_TEMPLATES: `${p}email_templates_v1`,
+    ACTIVE_USER: `${p}active_user_v1`,
+    FIREBASE_CONFIG: 'candidateflow_firebase_config_v1'
+  };
 };
+
+/** Per-consultancy seed data so A, B and C start with different records. */
+function seedTeammates(): Teammate[] {
+  return INITIAL_TEAMMATES.map((t) => ({ ...t, email: teammateEmail(t.email, activeConsultancyId) }));
+}
+
+function seedCandidates(): Candidate[] {
+  const all = createInitialCandidates();
+  if (activeConsultancyId === 'cons-a') return all;
+  if (activeConsultancyId === 'cons-b') return all.filter((_, i) => i % 2 === 0);
+  if (activeConsultancyId === 'cons-c') return all.filter((_, i) => i % 2 === 1);
+  return []; // newly created consultancies start empty
+}
+
+function seedAdmin(): UserProfile {
+  return { ...INITIAL_ADMIN_USER, id: `admin-${activeConsultancyId}` };
+}
+
+// ---- Supabase-backed document store ----
+// The existing service reads/writes whole lists by key. `store` keeps those
+// lists in memory (loaded per consultancy) and syncs every change to the
+// public.records table. RLS in supabase/schema.sql decides what is visible.
+type Kind = 'candidate' | 'teammate' | 'job' | 'form_template' | 'email_template';
+const KIND_BY_SUFFIX: Record<string, Kind> = {
+  candidates_v1: 'candidate',
+  teammates_v1: 'teammate',
+  jobs_v1: 'job',
+  form_templates_v1: 'form_template',
+  email_templates_v1: 'email_template'
+};
+const kindOf = (key: string): Kind | null => {
+  const suffix = Object.keys(KIND_BY_SUFFIX).find((s) => key.endsWith(s));
+  return suffix ? KIND_BY_SUFFIX[suffix] : null;
+};
+
+const loaded: Partial<Record<Kind, any[]>> = {};
+const snapshots: Partial<Record<Kind, Map<string, string>>> = {};
+const localOnly = new Map<string, string>();
+let canSeed = false;
+let syncChain: Promise<void> = Promise.resolve();
+const errorListeners = new Set<(msg: string) => void>();
+export const onSyncError = (l: (msg: string) => void) => {
+  errorListeners.add(l);
+  return () => errorListeners.delete(l);
+};
+
+function rowFor(kind: Kind, item: any) {
+  return {
+    consultancy_id: activeConsultancyId,
+    kind,
+    id: item.id,
+    data: item,
+    assigned_teammate_id: kind === 'candidate' ? item.assignedTeammateId ?? null : null
+  };
+}
+
+async function syncKind(cid: string, kind: Kind, list: any[]) {
+  const snap = snapshots[kind] || new Map<string, string>();
+  const next = new Map(list.map((i) => [i.id as string, JSON.stringify(i)]));
+  const inserts = list.filter((i) => !snap.has(i.id));
+  const updates = list.filter((i) => snap.has(i.id) && snap.get(i.id) !== next.get(i.id));
+  const removed = [...snap.keys()].filter((id) => !next.has(id));
+  snapshots[kind] = next;
+  const fail = (e: { message: string } | null) => {
+    if (e) errorListeners.forEach((l) => l(`Could not save ${kind}: ${e.message}`));
+  };
+  if (inserts.length) fail((await supabase.from('records').insert(inserts.map((i) => rowFor(kind, i)))).error);
+  for (const i of updates) {
+    const r = rowFor(kind, i);
+    fail(
+      (await supabase
+        .from('records')
+        .update({ data: r.data, assigned_teammate_id: r.assigned_teammate_id })
+        .match({ consultancy_id: cid, kind, id: i.id })).error
+    );
+  }
+  if (removed.length)
+    fail((await supabase.from('records').delete().eq('consultancy_id', cid).eq('kind', kind).in('id', removed)).error);
+}
+
+const store = {
+  getItem(key: string): string | null {
+    const kind = kindOf(key);
+    if (!kind) return localOnly.get(key) ?? null;
+    const rows = loaded[kind];
+    if (rows && rows.length) return JSON.stringify(rows);
+    // Empty consultancy: admins seed sample data, teammates just see nothing.
+    return canSeed ? null : '[]';
+  },
+  setItem(key: string, json: string) {
+    const kind = kindOf(key);
+    if (!kind) {
+      localOnly.set(key, json);
+      return;
+    }
+    const list = JSON.parse(json);
+    loaded[kind] = list;
+    const cid = activeConsultancyId;
+    syncChain = syncChain.then(() => syncKind(cid, kind, list)).catch((e) => console.error(e));
+  }
+};
+
+/** Summary of any consultancy the current user may read (Super Admin portal). */
+export async function fetchConsultancySummary(consultancyId: string) {
+  const { data, error } = await supabase
+    .from('records')
+    .select('kind,data')
+    .eq('consultancy_id', consultancyId)
+    .in('kind', ['candidate', 'teammate', 'job']);
+  if (error) throw new Error(error.message);
+  const of = (k: string) => (data || []).filter((r) => r.kind === k).map((r) => r.data);
+  return {
+    candidates: of('candidate') as Candidate[],
+    teammates: of('teammate') as Teammate[],
+    jobs: of('job') as JobOpening[]
+  };
+}
 
 type Listener = () => void;
 const listeners: Set<Listener> = new Set();
@@ -48,7 +175,7 @@ export function subscribeToStore(listener: Listener): () => void {
   };
 }
 
-// In-memory caches backed by localStorage
+// In-memory caches backed by the Supabase store above
 let candidatesCache: Candidate[] | null = null;
 let teammatesCache: Teammate[] | null = null;
 let jobsCache: JobOpening[] | null = null;
@@ -57,10 +184,44 @@ let emailTemplatesCache: EmailTemplate[] | null = null;
 let activeUserCache: UserProfile | null = null;
 
 export const StorageService = {
+  // --- Consultancy scoping ---
+  getActiveConsultancyId(): string {
+    return activeConsultancyId;
+  },
+
+  /**
+   * Load one consultancy's records from Supabase into memory. Must complete
+   * before the workspace mounts. `seed` = current user may create sample data.
+   */
+  async loadConsultancy(consultancyId: string, seed: boolean) {
+    await syncChain; // finish pending writes of the previous consultancy
+    activeConsultancyId = consultancyId;
+    canSeed = seed;
+    candidatesCache = teammatesCache = jobsCache = null;
+    formTemplatesCache = emailTemplatesCache = null;
+    activeUserCache = null;
+    (Object.keys(loaded) as Kind[]).forEach((k) => delete loaded[k]);
+    (Object.keys(snapshots) as Kind[]).forEach((k) => delete snapshots[k]);
+    const { data, error } = await supabase
+      .from('records')
+      .select('kind,id,data')
+      .eq('consultancy_id', consultancyId);
+    if (error) throw new Error(error.message);
+    for (const r of data || []) {
+      const k = r.kind as Kind;
+      (loaded[k] ||= []).push(r.data);
+    }
+    // Newest candidates first, matching the original app.
+    loaded.candidate?.sort((x, y) => (y.createdAt || '').localeCompare(x.createdAt || ''));
+    (Object.keys(loaded) as Kind[]).forEach((k) => {
+      snapshots[k] = new Map(loaded[k]!.map((i) => [i.id, JSON.stringify(i)]));
+    });
+  },
+
   // --- Active User & Auth ---
   getActiveUser(): UserProfile {
     if (activeUserCache) return activeUserCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+    const stored = store.getItem(K().ACTIVE_USER);
     if (stored) {
       try {
         activeUserCache = JSON.parse(stored);
@@ -69,20 +230,20 @@ export const StorageService = {
         console.error('Error parsing active user', e);
       }
     }
-    activeUserCache = INITIAL_ADMIN_USER;
+    activeUserCache = seedAdmin();
     return activeUserCache;
   },
 
   setActiveUser(user: UserProfile) {
     activeUserCache = user;
-    localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, JSON.stringify(user));
+    store.setItem(K().ACTIVE_USER, JSON.stringify(user));
     notifyListeners();
   },
 
   // --- Candidates ---
   getCandidates(): Candidate[] {
     if (candidatesCache) return candidatesCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.CANDIDATES);
+    const stored = store.getItem(K().CANDIDATES);
     if (stored) {
       try {
         candidatesCache = JSON.parse(stored);
@@ -91,14 +252,14 @@ export const StorageService = {
         console.error('Error parsing candidates', e);
       }
     }
-    candidatesCache = createInitialCandidates();
-    localStorage.setItem(STORAGE_KEYS.CANDIDATES, JSON.stringify(candidatesCache));
+    candidatesCache = seedCandidates();
+    store.setItem(K().CANDIDATES, JSON.stringify(candidatesCache));
     return candidatesCache;
   },
 
   saveCandidates(candidates: Candidate[]) {
     candidatesCache = candidates;
-    localStorage.setItem(STORAGE_KEYS.CANDIDATES, JSON.stringify(candidates));
+    store.setItem(K().CANDIDATES, JSON.stringify(candidates));
     notifyListeners();
   },
 
@@ -222,7 +383,7 @@ export const StorageService = {
   // --- Teammates ---
   getTeammates(): Teammate[] {
     if (teammatesCache) return teammatesCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.TEAMMATES);
+    const stored = store.getItem(K().TEAMMATES);
     if (stored) {
       try {
         teammatesCache = JSON.parse(stored);
@@ -231,14 +392,14 @@ export const StorageService = {
         console.error('Error parsing teammates', e);
       }
     }
-    teammatesCache = [...INITIAL_TEAMMATES];
-    localStorage.setItem(STORAGE_KEYS.TEAMMATES, JSON.stringify(teammatesCache));
+    teammatesCache = seedTeammates();
+    store.setItem(K().TEAMMATES, JSON.stringify(teammatesCache));
     return teammatesCache;
   },
 
   saveTeammates(teammates: Teammate[]) {
     teammatesCache = teammates;
-    localStorage.setItem(STORAGE_KEYS.TEAMMATES, JSON.stringify(teammates));
+    store.setItem(K().TEAMMATES, JSON.stringify(teammates));
     notifyListeners();
   },
 
@@ -250,6 +411,8 @@ export const StorageService = {
     };
     teammates.push(newTeammate);
     this.saveTeammates(teammates);
+    // Give the new teammate a login scoped to this consultancy (demo password Team@123)
+    void AuthService.inviteTeammate(activeConsultancyId, newTeammate.id, newTeammate.name, newTeammate.email);
     return newTeammate;
   },
 
@@ -265,7 +428,7 @@ export const StorageService = {
   // --- Job Openings ---
   getJobOpenings(): JobOpening[] {
     if (jobsCache) return jobsCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.JOBS);
+    const stored = store.getItem(K().JOBS);
     if (stored) {
       try {
         jobsCache = JSON.parse(stored);
@@ -275,13 +438,13 @@ export const StorageService = {
       }
     }
     jobsCache = [...INITIAL_JOB_OPENINGS];
-    localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobsCache));
+    store.setItem(K().JOBS, JSON.stringify(jobsCache));
     return jobsCache;
   },
 
   saveJobOpenings(jobs: JobOpening[]) {
     jobsCache = jobs;
-    localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobs));
+    store.setItem(K().JOBS, JSON.stringify(jobs));
     notifyListeners();
   },
 
@@ -309,7 +472,7 @@ export const StorageService = {
   // --- Form Templates ---
   getFormTemplates(): CandidateFormTemplate[] {
     if (formTemplatesCache) return formTemplatesCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.FORM_TEMPLATES);
+    const stored = store.getItem(K().FORM_TEMPLATES);
     if (stored) {
       try {
         formTemplatesCache = JSON.parse(stored);
@@ -319,13 +482,13 @@ export const StorageService = {
       }
     }
     formTemplatesCache = [...INITIAL_FORM_TEMPLATES];
-    localStorage.setItem(STORAGE_KEYS.FORM_TEMPLATES, JSON.stringify(formTemplatesCache));
+    store.setItem(K().FORM_TEMPLATES, JSON.stringify(formTemplatesCache));
     return formTemplatesCache;
   },
 
   saveFormTemplates(templates: CandidateFormTemplate[]) {
     formTemplatesCache = templates;
-    localStorage.setItem(STORAGE_KEYS.FORM_TEMPLATES, JSON.stringify(templates));
+    store.setItem(K().FORM_TEMPLATES, JSON.stringify(templates));
     notifyListeners();
   },
 
@@ -355,7 +518,7 @@ export const StorageService = {
   // --- Email Templates ---
   getEmailTemplates(): EmailTemplate[] {
     if (emailTemplatesCache) return emailTemplatesCache;
-    const stored = localStorage.getItem(STORAGE_KEYS.EMAIL_TEMPLATES);
+    const stored = store.getItem(K().EMAIL_TEMPLATES);
     if (stored) {
       try {
         emailTemplatesCache = JSON.parse(stored);
@@ -365,13 +528,13 @@ export const StorageService = {
       }
     }
     emailTemplatesCache = [...INITIAL_EMAIL_TEMPLATES];
-    localStorage.setItem(STORAGE_KEYS.EMAIL_TEMPLATES, JSON.stringify(emailTemplatesCache));
+    store.setItem(K().EMAIL_TEMPLATES, JSON.stringify(emailTemplatesCache));
     return emailTemplatesCache;
   },
 
   saveEmailTemplates(templates: EmailTemplate[]) {
     emailTemplatesCache = templates;
-    localStorage.setItem(STORAGE_KEYS.EMAIL_TEMPLATES, JSON.stringify(templates));
+    store.setItem(K().EMAIL_TEMPLATES, JSON.stringify(templates));
     notifyListeners();
   },
 
@@ -498,19 +661,19 @@ export const StorageService = {
 
   // --- Reset to Initial Data ---
   resetToSampleData() {
-    candidatesCache = createInitialCandidates();
-    teammatesCache = [...INITIAL_TEAMMATES];
+    candidatesCache = seedCandidates();
+    teammatesCache = seedTeammates();
     jobsCache = [...INITIAL_JOB_OPENINGS];
     formTemplatesCache = [...INITIAL_FORM_TEMPLATES];
     emailTemplatesCache = [...INITIAL_EMAIL_TEMPLATES];
-    activeUserCache = INITIAL_ADMIN_USER;
+    activeUserCache = seedAdmin();
 
-    localStorage.setItem(STORAGE_KEYS.CANDIDATES, JSON.stringify(candidatesCache));
-    localStorage.setItem(STORAGE_KEYS.TEAMMATES, JSON.stringify(teammatesCache));
-    localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobsCache));
-    localStorage.setItem(STORAGE_KEYS.FORM_TEMPLATES, JSON.stringify(formTemplatesCache));
-    localStorage.setItem(STORAGE_KEYS.EMAIL_TEMPLATES, JSON.stringify(emailTemplatesCache));
-    localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, JSON.stringify(activeUserCache));
+    store.setItem(K().CANDIDATES, JSON.stringify(candidatesCache));
+    store.setItem(K().TEAMMATES, JSON.stringify(teammatesCache));
+    store.setItem(K().JOBS, JSON.stringify(jobsCache));
+    store.setItem(K().FORM_TEMPLATES, JSON.stringify(formTemplatesCache));
+    store.setItem(K().EMAIL_TEMPLATES, JSON.stringify(emailTemplatesCache));
+    store.setItem(K().ACTIVE_USER, JSON.stringify(activeUserCache));
 
     notifyListeners();
   }

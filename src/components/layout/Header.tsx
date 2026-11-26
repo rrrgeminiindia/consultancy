@@ -11,10 +11,10 @@ import {
   AlertCircle,
   Clock,
   CheckCircle2,
-  Database
+  Database,
+  LogOut
 } from 'lucide-react';
 import { Candidate, Teammate, UserProfile } from '../../types';
-import { INITIAL_ADMIN_USER } from '../../data/initialData';
 import { getCandidateAlertStatus } from '../../utils/helpers';
 
 interface HeaderProps {
@@ -29,6 +29,10 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onOpenSettings: () => void;
+  adminProfile: UserProfile;
+  canPreviewRoles: boolean;
+  signedInAs: string;
+  onLogout: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -42,7 +46,11 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectCandidate,
   searchQuery,
   onSearchChange,
-  onOpenSettings
+  onOpenSettings,
+  adminProfile,
+  canPreviewRoles,
+  signedInAs,
+  onLogout
 }) => {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -268,16 +276,19 @@ export const Header: React.FC<HeaderProps> = ({
           {userDropdownOpen && (
             <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50">
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                <p className="text-xs font-bold text-slate-900">Preview Role / User (Local Mode)</p>
-                <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                  Switches UI view locally in this browser. Real teammate logins require Firebase Auth setup.
-                </p>
+                <p className="text-xs font-bold text-slate-900">Signed in as</p>
+                <p className="text-[11px] text-slate-500 leading-snug mt-0.5 truncate">{signedInAs}</p>
               </div>
+
+              {canPreviewRoles && (<>
+              <p className="px-3 pt-1 pb-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                Preview as (this consultancy only)
+              </p>
 
               {/* Admin Option */}
               <button
                 onClick={() => {
-                  onSwitchUser(INITIAL_ADMIN_USER);
+                  onSwitchUser(adminProfile);
                   setUserDropdownOpen(false);
                 }}
                 className={`w-full flex items-center justify-between p-2 rounded-lg text-left text-xs transition-colors ${
@@ -297,7 +308,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="font-semibold">{INITIAL_ADMIN_USER.name}</p>
+                    <p className="font-semibold">{adminProfile.name}</p>
                     <p
                       className={`text-[10px] ${
                         activeUser.role === 'ADMIN' ? 'text-slate-300' : 'text-slate-500'
@@ -362,6 +373,17 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 );
               })}
+              </>)}
+
+              <button
+                onClick={() => {
+                  setUserDropdownOpen(false);
+                  onLogout();
+                }}
+                className="mt-1 w-full flex items-center gap-2 p-2 rounded-lg text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 border-t border-slate-100"
+              >
+                <LogOut className="w-4 h-4" /> Sign out
+              </button>
             </div>
           )}
         </div>

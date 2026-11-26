@@ -1,64 +1,57 @@
 rules_version = '2';
+// Multi-consultancy (multi-tenant) rules.
+// Every record lives under consultancies/{consultancyId}/...
+// Users carry Firebase Auth custom claims set by a trusted backend:
+//   { role: 'SUPER_ADMIN' }                                   -> platform owner
+//   { role: 'CONSULTANCY_ADMIN', consultancyId: 'cons-a' }    -> admin of one consultancy
+//   { role: 'TEAMMATE',          consultancyId: 'cons-a' }    -> teammate in one consultancy
+// A user of consultancy A can never read or write anything under consultancy B.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Global default-deny catch-all
+    // Global default-deny
     match /{document=**} {
       allow read, write: if false;
     }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.role; }
+    function isSuperAdmin() { return signedIn() && role() == 'SUPER_ADMIN'; }
+    function inConsultancy(cid) { return signedIn() && request.auth.token.consultancyId == cid; }
+    function isConsultancyAdmin(cid) { return inConsultancy(cid) && role() == 'CONSULTANCY_ADMIN'; }
+    function canAdmin(cid) { return isSuperAdmin() || isConsultancyAdmin(cid); }
+    function isMember(cid) { return isSuperAdmin() || inConsultancy(cid); }
 
-    function isAdmin() {
-      return isSignedIn() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'rrrgeminiindia@gmail.com'
-      );
-    }
+    // Consultancy registry document
+    match /consultancies/{cid} {
+      allow read: if isMember(cid);
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin(); // suspend / rename only by platform owner
 
-    function isAssignedTeammate(candidateData) {
-      return isSignedIn() && candidateData.assignedTeammateId == request.auth.uid;
-    }
+      // Candidates: admins see all in their consultancy; teammates only their assigned ones
+      match /candidates/{candidateId} {
+        allow read: if canAdmin(cid) ||
+          (inConsultancy(cid) && role() == 'TEAMMATE' && resource.data.assignedTeammateId == request.auth.uid);
+        allow create, delete: if canAdmin(cid);
+        allow update: if canAdmin(cid) || (
+          inConsultancy(cid) && role() == 'TEAMMATE' &&
+          resource.data.assignedTeammateId == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['stage', 'callLogs', 'lastContactDate', 'notes', 'updatedAt'])
+        );
+      }
 
-    function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
+      match /teammates/{teammateId}       { allow read: if isMember(cid); allow write: if canAdmin(cid); }
+      match /jobOpenings/{jobId}          { allow read: if isMember(cid); allow write: if canAdmin(cid); }
+      match /formTemplates/{tplId}        { allow read: if isMember(cid); allow write: if canAdmin(cid); }
+      match /emailTemplates/{tplId}       { allow read: if isMember(cid); allow write: if canAdmin(cid); }
 
-    // Candidates Collection
-    match /candidates/{candidateId} {
-      allow read: if isAdmin() || (isSignedIn() && resource.data.assignedTeammateId == request.auth.uid);
-      allow create: if isAdmin();
-      allow delete: if isAdmin();
-      allow update: if isAdmin() || (
-        isAssignedTeammate(resource.data) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stage', 'callLogs', 'lastContactDate', 'notes', 'updatedAt'])
-      );
-    }
-
-    // Teammates Collection
-    match /teammates/{teammateId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    // Job Openings
-    match /jobOpenings/{jobOpeningId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    // Candidate Form Templates
-    match /formTemplates/{formTemplateId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    // Email Templates
-    match /emailTemplates/{emailTemplateId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+      // Append-only audit log (who did what, including Super Admin visits)
+      match /auditLog/{entryId} {
+        allow read: if canAdmin(cid);
+        allow create: if isMember(cid) && request.resource.data.actorUid == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
   }
 }
